@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Donny.WOW | LipSync Studio</title><style>
 *{box-sizing:border-box}body{margin:0;background:#10151b;color:#e6eee9;font:15px system-ui}main{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:100vh}#stage{position:relative;min-height:65vh}canvas{display:block;width:100%;height:100%;position:absolute}aside{padding:24px;background:#171e25;border-left:1px solid #344139}h1{font-size:25px}small{color:#91a99a}label{display:block;margin:20px 0 5px}input,select,button{width:100%;accent-color:#39ff78}button,input[type=text],select{padding:12px;background:#202b30;color:white;border:1px solid #45564b;border-radius:8px}button{cursor:pointer;margin-top:10px}button:hover{border-color:#39ff78}meter{width:100%}#status{overflow-wrap:anywhere}body.overlay{background:transparent}body.overlay main{display:block}body.overlay aside{display:none}body.overlay #stage{height:100vh} @media(max-width:700px){main{display:block}}
-</style></head><body><main><section id="stage" aria-label="3D avatar preview"><button id="overlayMic" style="display:none;position:absolute;bottom:12px;left:12px;width:auto;z-index:2">Enable microphone</button></section><aside><small>LIPSYNC STUDIO / V1</small><h1>Donny.WOW</h1><p>Cybernetic humanoid</p><label for="name">Character name</label><input id="name" type="text" value="Donny.WOW"><label for="color">Emissive lighting</label><input id="color" type="color" value="#39ff78"><label for="gain">Voice sensitivity</label><input id="gain" type="range" min="1" max="20" value="8"><label for="gate">Noise gate</label><input id="gate" type="range" min="0" max=".1" step=".002" value=".012"><label for="test">Manual jaw test</label><input id="test" type="range" min="0" max="1" step=".01" value="0"><label for="device">Microphone</label><select id="device"><option value="">Default microphone</option></select><button id="mic">Start microphone</button><button id="stop">Stop microphone</button><meter id="level" min="0" max="1" value="0"></meter><p id="status" role="status">Microphone inactive</p><button id="save">Save character</button><button id="copy">Copy OBS overlay URL</button><button id="open">Open overlay</button><small>Audio is processed locally. Jaw movement is amplitude-driven, not phoneme recognition.</small></aside></main><script type="module">
+</style></head><body><main><section id="stage" aria-label="3D avatar preview"><button id="overlayMic" style="display:none;position:absolute;bottom:12px;left:12px;width:auto;z-index:2">Enable microphone</button></section><aside><small>LIPSYNC STUDIO / V2</small><h1>Donny.WOW</h1><label for="model">Character model</label><select id="model"><option value="dragon">Cyber Dragon</option><option value="humanoid">Cybernetic humanoid</option></select><label for="name">Character name</label><input id="name" type="text" value="Donny.WOW"><label for="color">Emissive lighting</label><input id="color" type="color" value="#39ff78"><label for="gain">Voice sensitivity</label><input id="gain" type="range" min="1" max="20" value="8"><label for="gate">Noise gate</label><input id="gate" type="range" min="0" max=".1" step=".002" value=".012"><label for="test">Manual jaw test</label><input id="test" type="range" min="0" max="1" step=".01" value="0"><label for="device">Microphone</label><select id="device"><option value="">Default microphone</option></select><button id="mic">Start microphone</button><button id="stop">Stop microphone</button><meter id="level" min="0" max="1" value="0"></meter><p id="status" role="status">Microphone inactive</p><button id="save">Save character</button><button id="copy">Copy OBS overlay URL</button><button id="open">Open overlay</button><small>Audio is processed locally. Jaw movement is amplitude-driven, not phoneme recognition.</small></aside></main><script type="module">
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 const $=id=>document.getElementById(id), q=new URLSearchParams(location.search), overlay=q.has('overlay');
 if(overlay){document.body.classList.add('overlay');$('overlayMic').style.display='block';if(q.has('chroma'))document.body.style.background='#ff00ff';}
@@ -22,18 +22,60 @@ box(head,metal,0,.48,.67,.16,.22,.18);box(head,dark,0,.13,.52,.66,.32,.29);
 const jaw=new T.Group();jaw.position.set(0,.24,.05);head.add(jaw);box(jaw,metal,0,-.25,.43,.72,.23,.4);box(jaw,edge,0,-.14,.63,.58,.06,.08);
 for(let i=0;i<9;i++)box(jaw,glow,(i-4)*.062,-.19,.65,.026,.09,.025);
 box(head,glow,0,1.31,.29,.07,.19,.05);
+
+const dragon=new T.Group(), dragonHead=new T.Group(), dragonJaw=new T.Group(), dragonEyes=[];scene.add(dragon);dragon.add(dragonHead);dragonHead.position.y=1.25;dragonHead.add(dragonJaw);dragonJaw.position.set(0,.24,.05);
+const armor=new T.MeshStandardMaterial({color:0x43545a,metalness:.78,roughness:.38,flatShading:true}), graphite=new T.MeshStandardMaterial({color:0x152025,metalness:.65,roughness:.42,flatShading:true}), teal=new T.MeshStandardMaterial({color:0x36d7d0,emissive:0x168e89,emissiveIntensity:1.5});
+function facet(p,m,x,y,z,w,h,d,rz=0,rx=0){const a=mesh(new T.IcosahedronGeometry(1,0),m,p,x,y,z);a.scale.set(w,h,d);a.rotation.set(rx,0,rz);return a}
+function spike(p,m,a,b,r){const A=new T.Vector3(...a),B=new T.Vector3(...b),v=B.clone().sub(A),mid=A.clone().add(B).multiplyScalar(.5);const o=mesh(new T.ConeGeometry(r,v.length(),5),m,p,mid.x,mid.y,mid.z);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return o}
+function cable(p,m,pts,r){const curve=new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v)));return mesh(new T.TubeGeometry(curve,20,r,8,false),m,p,0,0,0)}
+facet(dragon,graphite,0,.23,0,1.45,.7,.65);facet(dragon,armor,0,.25,.46,.65,.55,.28);
+mesh(new T.CylinderGeometry(.32,.48,.83,12),dark,dragon,0,.88,0);
+for(let i=0;i<8;i++){const ring=mesh(new T.TorusGeometry(.34+i*.012,.035,6,18),edge,dragon,0,1.17-i*.08,0);ring.rotation.x=Math.PI/2}
+for(const s of [-1,1]){
+ facet(dragon,armor,s*1.04,.38,.08,.76,.48,.6,s*.25);facet(dragon,graphite,s*1.18,.25,.43,.51,.35,.29);facet(dragon,glow,s*.94,.43,.58,.27,.055,.04,s*.25);
+ for(let i=0;i<3;i++)cable(dragon,i===1?edge:dark,[[s*(.23+i*.07),1.35,.12],[s*(.38+i*.08),.94,.31],[s*(.52+i*.09),.58,.32]],.045);
+}
+facet(dragonHead,graphite,0,.69,0,.78,.88,.64);
+facet(dragonHead,armor,0,1.05,.18,.57,.55,.48);
+facet(dragonHead,edge,0,1.13,.55,.22,.36,.12);
+facet(dragonHead,teal,0,1.13,.67,.075,.25,.035);
+facet(dragonHead,armor,0,.67,.67,.26,.38,.23);
+facet(dragonHead,graphite,0,.35,.85,.32,.27,.36);
+facet(dragonHead,armor,0,.35,1.02,.27,.20,.19);
+for(const s of [-1,1]){
+ facet(dragonHead,armor,s*.37,1.04,.35,.35,.42,.27,-s*.32);
+ facet(dragonHead,graphite,s*.42,.72,.54,.36,.25,.23,s*.35);
+ const eye=new T.Group();eye.position.set(s*.39,.72,.74);eye.rotation.z=s*.42;dragonHead.add(eye);
+ facet(eye,glow,0,0,0,.25,.105,.075);facet(eye,teal,0,0,.066,.045,.075,.018);dragonEyes.push(eye);
+ facet(dragonHead,armor,s*.44,.91,.68,.36,.12,.16,s*.42);
+ facet(dragonHead,armor,s*.53,.48,.55,.25,.38,.25,-s*.34);
+ facet(dragonHead,edge,s*.47,.34,.74,.15,.24,.16,-s*.4);
+ facet(dragonHead,dark,s*.16,.38,1.16,.075,.055,.035);
+ spike(dragonHead,armor,[s*.44,1.15,.02],[s*.62,1.75,-.35],.17);
+ spike(dragonHead,edge,[s*.65,.98,-.04],[s*.99,1.38,-.37],.16);
+ spike(dragonHead,armor,[s*.71,.73,-.12],[s*1.04,1.02,-.49],.14);
+ for(let i=0;i<4;i++){facet(dragonHead,i%2?armor:graphite,s*(.67-i*.035),.65-i*.12,.25+i*.06,.19,.13,.22,-s*.35);facet(dragonHead,glow,s*(.63-i*.045),.56-i*.09,.51+i*.045,.055,.10,.025,-s*.35)}
+ mesh(new T.CylinderGeometry(.15,.15,.13,12),edge,dragonHead,s*.55,.25,.13).rotation.z=Math.PI/2;
+ facet(dragonJaw,armor,s*.28,-.12,.45,.22,.22,.45,s*.22);
+ for(let i=0;i<3;i++)spike(dragonJaw,edge,[s*(.12+i*.075),-.02,.72-i*.12],[s*(.12+i*.075),.085,.72-i*.12],.035);
+}
+facet(dragonJaw,graphite,0,-.13,.65,.34,.15,.44);
+facet(dragonJaw,armor,0,-.23,.79,.24,.17,.29);
+facet(dragonJaw,glow,0,-.19,1.01,.055,.085,.025);
+function selectModel(){const isDragon=$('model').value==='dragon';dragon.visible=isDragon;root.visible=!isDragon;camera.position.z=isDragon?8.8:7.7;camera.lookAt(0,1.35,0)}
+
 scene.add(new T.HemisphereLight(0xcdeaff,0x26332b,2.1));for(const [x,y,z,c,i] of [[3,4,5,0xffffff,4],[-3,2,-3,0x39ff78,5]]){const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l)}
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);resize();
 let ctx,stream,analyser,data,amount=0,remote=0,lastRemote=0;const channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('donny-wow-v1'):null;
-function config(){return {name:$('name').value,color:$('color').value,gain:+$('gain').value,gate:+$('gate').value}}
-function apply(c){if(!c)return;for(const k of ['name','color','gain','gate'])if(c[k]!=null)$(k).value=c[k];glow.color.set($('color').value);glow.emissive.set($('color').value);document.title=$('name').value+' | LipSync Studio'}
-try{apply(JSON.parse(localStorage.getItem('donny-config')))}catch{}if(q.has('color'))apply({color:q.get('color')});if(q.has('name'))apply({name:q.get('name')});
+function config(){return {model:$('model').value,name:$('name').value,color:$('color').value,gain:+$('gain').value,gate:+$('gate').value}}
+function apply(c){if(!c)return;for(const k of ['model','name','color','gain','gate'])if(c[k]!=null)$(k).value=c[k];glow.color.set($('color').value);glow.emissive.set($('color').value);document.title=$('name').value+' | LipSync Studio';selectModel()}
+try{apply(JSON.parse(localStorage.getItem('donny-config')))}catch{}if(q.has('model'))apply({model:q.get('model')});selectModel();if(q.has('color'))apply({color:q.get('color')});if(q.has('name'))apply({name:q.get('name')});if(q.has('gain'))apply({gain:q.get('gain')});if(q.has('gate'))apply({gate:q.get('gate')});
 if(channel)channel.onmessage=e=>{if(overlay){if(e.data.config)apply(e.data.config);if(Number.isFinite(e.data.amount)){remote=e.data.amount;lastRemote=performance.now()}}};
-for(const k of ['name','color','gain','gate'])$(k).oninput=()=>{apply(config());channel?.postMessage({config:config()})};
+for(const k of ['model','name','color','gain','gate'])$(k).oninput=()=>{apply(config());channel?.postMessage({config:config()})};
 function stop(){stream?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{});stream=ctx=analyser=null;$('status').textContent='Microphone inactive'}
 $('mic').onclick=async()=>{stop();try{stream=await navigator.mediaDevices.getUserMedia({audio:$('device').value?{deviceId:{exact:$('device').value}}:true});ctx=new AudioContext();await ctx.resume();analyser=ctx.createAnalyser();analyser.fftSize=1024;data=new Float32Array(analyser.fftSize);ctx.createMediaStreamSource(stream).connect(analyser);$('status').textContent='Microphone active';const devices=await navigator.mediaDevices.enumerateDevices();const chosen=$('device').value;$('device').replaceChildren(new Option('Default microphone',''));for(const d of devices.filter(d=>d.kind==='audioinput'))$('device').add(new Option(d.label||'Microphone',d.deviceId));$('device').value=chosen}catch(e){stop();$('status').textContent=e.message}};
 $('overlayMic').onclick=async()=>{await $('mic').onclick();if(analyser)$('overlayMic').style.display='none';else $('overlayMic').textContent='Retry microphone: '+$('status').textContent};$('stop').onclick=stop;$('save').onclick=()=>{try{localStorage.setItem('donny-config',JSON.stringify(config()));$('status').textContent='Character saved locally'}catch(e){$('status').textContent=e.message}};
-function url(){const u=new URL(location.href);u.search='';u.searchParams.set('overlay','1');u.searchParams.set('name',$('name').value);u.searchParams.set('color',$('color').value);return u.href}
+function url(){const u=new URL(location.href);u.search='';u.searchParams.set('overlay','1');u.searchParams.set('model',$('model').value);u.searchParams.set('gain',$('gain').value);u.searchParams.set('gate',$('gate').value);u.searchParams.set('name',$('name').value);u.searchParams.set('color',$('color').value);return u.href}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url());$('status').textContent='Overlay URL copied'}catch{$('status').textContent=url()}};$('open').onclick=()=>window.open(url(),'_blank','noopener');
-let last=0;function frame(t){requestAnimationFrame(frame);let target=+$('test').value;if(analyser){analyser.getFloatTimeDomainData(data);let sum=0;for(const v of data)sum+=v*v;target=Math.max(target,Math.min(1,Math.max(0,Math.sqrt(sum/data.length)-+$('gate').value)*+$('gain').value))}if(overlay&&!analyser)target=performance.now()-lastRemote<500?remote:0;amount+=(target-amount)*(target>amount?.45:.18);jaw.rotation.x=amount*.48;jaw.position.y=.24-amount*.12;head.rotation.y=Math.sin(t*.00065)*.09;head.rotation.x=Math.sin(t*.0009)*.025;root.position.y=Math.sin(t*.0014)*.025;const blink=t%5300;for(const eye of eyes)eye.scale.y=blink<150?Math.max(.12,Math.abs(blink-75)/75):1;$('level').value=amount;if(!overlay&&t-last>32){channel?.postMessage({amount,config:config()});last=t}renderer.render(scene,camera)}requestAnimationFrame(frame);window.addEventListener('pagehide',stop);
+let last=0;function frame(t){requestAnimationFrame(frame);let target=+$('test').value;if(analyser){analyser.getFloatTimeDomainData(data);let sum=0;for(const v of data)sum+=v*v;target=Math.max(target,Math.min(1,Math.max(0,Math.sqrt(sum/data.length)-+$('gate').value)*+$('gain').value))}if(overlay&&!analyser)target=performance.now()-lastRemote<500?remote:0;amount+=(target-amount)*(target>amount?.45:.18);jaw.rotation.x=amount*.48;jaw.position.y=.24-amount*.12;head.rotation.y=Math.sin(t*.00065)*.09;head.rotation.x=Math.sin(t*.0009)*.025;root.position.y=Math.sin(t*.0014)*.025;const blink=t%5300;for(const eye of eyes)eye.scale.y=blink<150?Math.max(.12,Math.abs(blink-75)/75):1;$('level').value=amount;if(!overlay&&t-last>32){channel?.postMessage({amount,config:config()});last=t}dragonJaw.rotation.x=amount*.48;dragonJaw.position.y=.24-amount*.10;dragonHead.rotation.copy(head.rotation);dragon.position.y=root.position.y;for(const eye of dragonEyes)eye.scale.y=blink<150?Math.max(.12,Math.abs(blink-75)/75):1;renderer.render(scene,camera)}requestAnimationFrame(frame);window.addEventListener('pagehide',stop);
 </script></body></html>
